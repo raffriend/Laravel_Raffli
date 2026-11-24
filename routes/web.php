@@ -6,6 +6,7 @@ use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\PelangganController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\AuthController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -29,3 +30,12 @@ Route::get('pelanggan/{id}/cv', [PelangganController::class, 'showCv'])
 Route::resource('pelanggan', PelangganController::class);
 
 Route::resource('user', UserController::class);
+
+Route::get('/login', [AuthController::class, 'index'])->name('login');
+Route::post('/login', [AuthController::class, 'login'])->name('auth.login');
+// Ganti Route::post('/logout', ...) sementara menjadi:
+Route::match(['get', 'post'], '/logout', [AuthController::class, 'logout'])->name('auth.logout');
+// Route::post('/logout', [AuthController::class, 'logout'])
+//     ->middleware('auth')
+//     ->name('auth.logout');
+// Route::get('auth/logout',[AuthController::class, 'logout'])->name('auth.logout');
