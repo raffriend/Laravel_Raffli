@@ -35,6 +35,7 @@ class UserController extends Controller
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|unique:users,email',
             'password' => 'required|string|min:8',
+            'role' => 'required',
         ]);
 
         $data = $request->all();
@@ -74,10 +75,12 @@ class UserController extends Controller
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|unique:users,email,' . $id,
             'password' => 'nullable|string|min:8',
+            'role'     => 'required',
         ]);
 
         $user->name  = $request->name;
         $user->email = $request->email;
+        $user->role  = $request->role;
 
         // Hanya perbarui password jika diisi pada form edit
         if ($request->filled('password')) {

@@ -1,6 +1,7 @@
 @extends('layouts.admin.app')
 
 @section('content')
+        {{-- start main content --}}
         <div class="py-4">
             <nav aria-label="breadcrumb" class="d-none d-md-inline-block">
                 <ol class="breadcrumb breadcrumb-dark breadcrumb-transparent">
@@ -15,83 +16,120 @@
                         </a>
                     </li>
                     <li class="breadcrumb-item"><a href="{{ route('user.index') }}">User</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Tambah User</li>
                 </ol>
             </nav>
             <div class="d-flex justify-content-between w-100 flex-wrap">
                 <div class="mb-3 mb-lg-0">
-                    <h1 class="h4">Tambah User</h1>
-                    <p class="mb-0">Form untuk menambahkan data user baru.</p>
+                    <h1 class="h4">Data User</h1>
+                    <p class="mb-0">List data seluruh user</p>
                 </div>
                 <div>
-                    <a href="{{ route('user.index') }}" class="btn btn-gray-800 me-2">Kembali</a>
+                    <a href="{{ route('user.create') }}" class="btn btn-success text-white"><i
+                            class="fas fa-plus me-1"></i> Tambah User</a>
                 </div>
             </div>
         </div>
 
+        @if (session("success"))
+            <div class="alert alert-success">{!!session('success')!!}</div>
+        @endif
+
         <div class="row">
             <div class="col-12 mb-4">
-                <div class="card border-0 shadow components-section">
+
+                {{-- Alert Pesan Sukses (Sesuai Desain Gambar) --}}
+                @if (session('success'))
+                    <div class="alert alert-dismissible fade show p-3 mb-4 border-0 rounded-3"
+                        style="background-color: #d1e7dd; color: #0f5132;" role="alert">
+                        <span class="fw-bold">{{ session('success') }}</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"
+                            aria-label="Close"></button>
+                    </div>
+                @endif
+
+                {{-- Alert Pesan Error --}}
+                @if (session('error'))
+                    <div class="alert alert-dismissible fade show p-3 mb-4 border-0 rounded-3"
+                        style="background-color: #f8d7da; color: #842029;" role="alert">
+                        <span class="fw-bold">{{ session('error') }}</span>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"
+                            aria-label="Close"></button>
+                    </div>
+                @endif
+
+                <div class="card border-0 shadow mb-4">
                     <div class="card-body">
+                        <div class="table-responsive">
 
-                        <form action="{{ route('user.store') }}" method="POST">
-                            @csrf
+                            <table id="table-user" class="table table-centered table-nowrap mb-0 rounded">
 
-                            <div class="row mb-4">
+                                <thead class="thead-light">
+                                    <tr>
+                                        <th class="border-0">#</th>
+                                        <th class="border-0">Nama</th>
+                                        <th class="border-0">Email</th>
+                                        <th class="border-0">Role</th>
+                                        <th class="border-0 rounded-end">Action</th>
+                                    </tr>
+                                </thead>
 
-                                <!-- Kolom Kiri: Name & Email -->
-                                <div class="col-lg-6 col-sm-12">
-                                    <div class="mb-3">
-                                        <label for="name" class="form-label">Name</label>
-                                        <input type="text" id="name" name="name"
-                                            class="form-control @error('name') is-invalid @enderror"
-                                            value="{{ old('name') }}" required>
-                                        @error('name')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
+                                <tbody>
+                                    @forelse ($dataUser as $item)
+                                        <tr>
+                                            {{-- Nomor Urut --}}
+                                            <td>{{ $loop->iteration }}</td>
 
-                                    <div class="mb-3">
-                                        <label for="email" class="form-label">Email</label>
-                                        <input type="email" id="email" name="email"
-                                            class="form-control @error('email') is-invalid @enderror"
-                                            value="{{ old('email') }}" required>
-                                        @error('email')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                </div>
+                                            {{-- Informasi User --}}
+                                            <td>{{ $item->name }}</td>
+                                            <td>{{ $item->email }}</td>
+                                            <td>{{ $item->role }}</td>
 
-                                <!-- Kolom Kanan: Password & Confirm Password -->
-                                <div class="col-lg-6 col-sm-12">
-                                    <div class="mb-3">
-                                        <label for="password" class="form-label">Password</label>
-                                        <input type="password" id="password" name="password"
-                                            class="form-control @error('password') is-invalid @enderror" required>
-                                        @error('password')
-                                            <div class="invalid-feedback">{{ $message }}</div>
-                                        @enderror
-                                    </div>
+                                            {{-- Tombol Aksi --}}
+                                            <td>
+                                                <div class="d-flex align-items-center gap-1">
 
-                                    <div class="mb-3">
-                                        <label for="password_confirmation" class="form-label">Confirm Password</label>
-                                        <input type="password" id="password_confirmation"
-                                            name="password_confirmation" class="form-control" required>
-                                    </div>
-                                </div>
+                                                    {{-- Edit User --}}
+                                                    <a href="{{ route('user.edit', $item->id) }}"
+                                                        class="btn btn-info btn-sm text-white" title="Edit user">
+                                                        <i class="fas fa-edit me-1"></i>
+                                                        Edit
+                                                    </a>
 
-                            </div>
+                                                    {{-- Hapus User --}}
+                                                    <form action="{{ route('user.destroy', $item->id) }}"
+                                                        method="POST" class="d-inline"
+                                                        onsubmit="return confirm('Apakah Anda yakin ingin menghapus user ini?');">
+                                                        @csrf
+                                                        @method('DELETE')
 
-                            <!-- Tombol Aksi -->
-                            <div class="text-center">
-                                <button type="submit" class="btn btn-gray-800 me-2">Simpan</button>
-                                <a href="{{ route('user.index') }}" class="btn btn-outline-warning">Batal</a>
-                            </div>
+                                                        <button type="submit" class="btn btn-danger btn-sm"
+                                                            title="Hapus user">
+                                                            <i class="fas fa-trash-alt me-1"></i>
+                                                            Hapus
+                                                        </button>
+                                                    </form>
 
-                        </form>
+                                                </div>
+                                            </td>
 
+                                        </tr>
+                                    @empty
+                                        <tr>
+                                            <td colspan="5" class="text-center py-4">
+                                                <i class="fas fa-users fa-2x text-secondary mb-2"></i>
+                                                <p class="mb-0 text-secondary">
+                                                    Belum ada data user.
+                                                </p>
+                                            </td>
+                                        </tr>
+                                    @endforelse
+                                </tbody>
+
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
+        {{-- end main content --}}
 @endsection

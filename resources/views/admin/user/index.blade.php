@@ -68,6 +68,7 @@
                                         <th class="border-0">#</th>
                                         <th class="border-0">Nama</th>
                                         <th class="border-0">Email</th>
+                                        <th class="border-0">Role</th>
                                         <th class="border-0 rounded-end">Action</th>
                                     </tr>
                                 </thead>
@@ -81,6 +82,7 @@
                                             {{-- Informasi User --}}
                                             <td>{{ $item->name }}</td>
                                             <td>{{ $item->email }}</td>
+                                            <td>{{ $item->role }}</td>
 
                                             {{-- Tombol Aksi --}}
                                             <td>
@@ -113,7 +115,7 @@
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="4" class="text-center py-4">
+                                            <td colspan="5" class="text-center py-4">
                                                 <i class="fas fa-users fa-2x text-secondary mb-2"></i>
                                                 <p class="mb-0 text-secondary">
                                                     Belum ada data user.

@@ -1,9 +1,9 @@
 <?php
+
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
@@ -27,14 +27,6 @@ class AuthController extends Controller
             session(['last_login' => now()]);
             return redirect()->intended(route('dashboard'))
                 ->with('success', 'Login berhasil!');
-        }
-
-        if ($user && Hash::check($request->password, $user->password)) {
-            /** sesssion mulai dibuat **/
-            Auth::login($user);
-            $request->session()->regenerate();
-
-            return redirect()->intended(route('dashboard'));
         }
 
         return back()
